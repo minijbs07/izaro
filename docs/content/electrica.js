@@ -1,4 +1,5 @@
 import { practicas } from './practicas.js';
+import { ampliacion, referenciasAmpliacion } from './ampliacion.js';
 
 export const electrica = {
   id: 'electrica',
@@ -55,6 +56,7 @@ export const electrica = {
       ],
     },
     ...practicas.filter(lesson => lesson.practice === 1),
+    ...ampliacion.filter(lesson => lesson.practice === 1),
     {
       practice: 2, id: 'ohm', title: 'Tu primer ensayo', icon: 'wave',
       summary: 'Lee una medida real y encuentra la resistencia con V e I.',
@@ -67,11 +69,15 @@ export const electrica = {
         ['Qué verás al pasar a alterna', 'En las fotos de la práctica 3 aparecen una onda en el osciloscopio y un ensayo de una bobina. La bobina responde al cambio de corriente y puede introducir un desfase entre tensión e intensidad. El guion completo permitirá explicar ese ensayo y el método de los tres voltímetros con sus conexiones exactas.'],
       ],
     },
-    ...practicas.filter(lesson => lesson.practice > 1),
+    ...practicas.filter(lesson => lesson.practice === 2),
+    ...ampliacion.filter(lesson => lesson.practice === 2),
+    ...practicas.filter(lesson => lesson.practice === 3),
+    ...ampliacion.filter(lesson => lesson.practice === 3),
   ],
 };
 
 export const references = [
+  ...referenciasAmpliacion,
   {id:'hoja-pinza',title:'Tabla de medida con pinza',detail:'Busca los valores de resistencia, tensión y las dos corrientes.',image:'hoja-pinza.webp',alt:'Tabla del ensayo de comparación de corriente.'},
   {id:'tres-amp',title:'Las tres medidas de corriente',detail:'Localiza las ramas del patrón y de la carga inductiva.',image:'tres-amp.webp',alt:'Figura del ensayo con tres amperímetros.'},
 {"id": "redes", "title": "Fases y neutro", "detail": "Lee qué dos conductores identifica cada fila antes de comparar las tensiones.", "image": "redes.webp", "alt": "Fases y neutro. Lee qué dos conductores identifica cada fila antes de comparar las tensiones.", "width": 900, "height": 500},
@@ -89,6 +95,7 @@ export const references = [
 ];
 
 export const sources = [
+  ['OpenStax · Tensión en bornes de un generador', 'https://openstax.org/books/college-physics/pages/21-2-electromotive-force-terminal-voltage'],
   ['OpenStax · Serie y paralelo', 'https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel'],
   ['OpenStax · Instrumentos de medida', 'https://openstax.org/books/university-physics-volume-2/pages/10-4-electrical-measuring-instruments'],
   ['Fluke · Medir resistencia', 'https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-resistance'],

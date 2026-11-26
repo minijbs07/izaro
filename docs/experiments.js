@@ -1,8 +1,8 @@
 import { asset, button, choices, el } from './ui.js';
 
 const colors = {
-  ink: '#24243d', quiet: '#625d79', accent: '#5746c9',
-  ghost: '#a6a1bc', surface: '#f6f4ff', warm: '#b53850', gold: '#93651e',
+  ink: '#2f2922', quiet: '#655548', accent: '#795347',
+  ghost: '#a79c8f', surface: '#faf5eb', warm: '#b53850', gold: '#93651e',
 };
 const format = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const precise = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -82,7 +82,7 @@ function resistor(ctx, left, right, y, name) {
   const x = (left + right) / 2;
   wire(ctx, [[left, y], [x - 24, y]], colors.ink);
   wire(ctx, [[x + 24, y], [right, y]], colors.ink);
-  ctx.fillStyle = '#ebe6fb';
+  ctx.fillStyle = '#eee3d4';
   ctx.strokeStyle = colors.ink;
   ctx.lineWidth = 1.6;
   ctx.fillRect(x - 24, y - 9, 48, 18);
@@ -464,4 +464,73 @@ function ohm() {
   return section;
 }
 
-export const experiments = { mesa: bench, conexiones: connect, medidas: measure, reostato: rheostat, ohm };
+function generatorCurve() {
+  const model = { voltage: 12.5, shortCircuitCurrent: 42.48 };
+  const section = el('section', 'experiment');
+  const graph = diagram(196, 'Curva de potencia frente a corriente');
+  const range = el('input', 'range');
+  Object.assign(range, { type: 'range', id: 'punto-curva', min: '0', max: '100', step: '1', value: '50' });
+  const caption = el('label', 'range-label', 'Corriente respecto a Icc');
+  caption.htmlFor = range.id;
+  const percent = el('span', 'position');
+  caption.append(percent);
+  const output = live();
+  let mode = 'power';
+
+  function values(fraction) {
+    const current = model.shortCircuitCurrent * fraction;
+    const voltage = model.voltage * (1 - fraction);
+    return { current, voltage, power: current * voltage };
+  }
+
+  function update() {
+    const position = Number(range.value);
+    const fraction = position / 100;
+    const reading = values(fraction);
+    const isPower = mode === 'power';
+    const maxY = isPower ? 140 : 14;
+    const toX = part => 43 + 281 * part;
+    const toY = valor => 151 - 120 * valor / maxY;
+    const fromFraction = part => [toX(part), toY(values(part)[mode])];
+
+    graph.draw(ctx => {
+      wire(ctx, [[43, 31], [43, 151], [324, 151]], colors.ghost, false, 1.1);
+      for (const value of isPower ? [35, 70, 105, 140] : [3.5, 7, 10.5, 14]) {
+        const y = toY(value);
+        wire(ctx, [[43, y], [324, y]], '#ded4c6', true, 1);
+        label(ctx, String(value).replace('.', ','), 23, y + 4, colors.quiet, 11);
+      }
+      label(ctx, isPower ? 'P (W)' : 'U (V)', 24, 17, colors.quiet, 12);
+      label(ctx, '0', 43, 172, colors.quiet, 11);
+      label(ctx, '21,24', toX(.5), 172, colors.quiet, 11);
+      label(ctx, '42,48', 324, 172, colors.quiet, 11);
+      label(ctx, 'I (A)', 182, 190, colors.quiet, 12);
+      wire(ctx, Array.from({ length: 41 }, (_, index) => fromFraction(index / 40)));
+      const [x, y] = fromFraction(fraction);
+      wire(ctx, [[x, 151], [x, y]], colors.ghost, true, 1);
+      dot(ctx, x, y, true, colors.accent, 5);
+    });
+
+    percent.textContent = position + ' %';
+    const text = precise.format(reading.current) + ' A · ' + precise.format(reading.voltage) + ' V · ' + precise.format(reading.power) + ' W';
+    output.textContent = text + (position === 50 ? ' · Máximo teórico' : '');
+    graph.canvas.setAttribute('aria-label', (isPower ? 'Curva de potencia' : 'Curva de tensión') + '. ' + output.textContent);
+  }
+
+  const tabs = choices('Magnitud del eje vertical', [['power', 'Potencia'], ['voltage', 'Tensión']], mode, next => {
+    mode = next;
+    update();
+  });
+  const shortcuts = el('div', 'lab-controls');
+  for (const [name, value] of [['Vacío', 0], ['Máximo', 50], ['Cortocircuito teórico', 100]]) {
+    const control = button(name);
+    control.addEventListener('click', () => { range.value = value; update(); });
+    shortcuts.append(control);
+  }
+  range.addEventListener('input', update);
+  section.append(el('h2', '', 'Explora las dos curvas'), el('p', 'lab-hint', 'Elige la gráfica y mueve la corriente del modelo para leer cada punto.'), tabs, graph.canvas, caption, range, shortcuts, output);
+  update();
+  return section;
+}
+
+export const experiments = { mesa: bench, conexiones: connect, medidas: measure, reostato: rheostat, ohm, "curva-potencia": generatorCurve };

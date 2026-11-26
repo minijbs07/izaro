@@ -1,5 +1,5 @@
 import '@fontsource-variable/manrope';
-import '@fontsource-variable/space-grotesk';
+import '@fontsource/baskervville/latin-400.css';
 import { setupSearch } from './search.js';
 import { subjects } from './content/index.js';
 import { experiments } from './experiments.js';
@@ -40,7 +40,7 @@ function lessonKey(subject, lesson) {
 const practiceInfo = [
   { name: 'El banco de laboratorio', image: 'banco.webp', description: 'Reconoce el equipo, conecta las puntas y ajusta el reóstato.' },
   { name: 'Corriente continua', image: 'ensayo-esquema.webp', description: 'Sigue la corriente por cada rama y resuelve las tablas de medidas.' },
-  { name: 'Corriente alterna', image: 'onda.webp', description: 'Lee la onda y calcula el desfase y las potencias de la bobina.' },
+  { name: 'Corriente alterna', image: 'bobina.webp', description: 'Lee la onda y calcula el desfase y las potencias de la bobina.' },
 ];
 
 const recentKey = 'cuaderno.izaro.ultima-leccion.v1';
@@ -77,11 +77,15 @@ function progressMeter(done, total, name) {
   return meter;
 }
 
+function greeting(hour = new Date().getHours()) {
+  if (hour < 6 || hour >= 21) return 'Buenas noches';
+  return hour < 13 ? 'Buenos días' : 'Buenas tardes';
+}
+
 function hero(subject, welcome = false) {
   const hero = el('section', welcome ? 'hero hero-welcome' : 'hero hero-course');
   const copy = el('div', 'hero-copy');
-  const title = el('h1', '', welcome ? 'Hola, ' : 'Circuitos, ');
-  title.append(el('span', '', welcome ? 'Izaro.' : 'desde cero.'));
+  const title = el('h1', '', welcome ? greeting() : 'Circuitos desde cero');
   const target = studyTarget(subject);
   const actions = el('div', 'hero-actions flex flex-wrap items-center gap-3');
   actions.append(
@@ -91,7 +95,7 @@ function hero(subject, welcome = false) {
   copy.append(
     el('p', 'subject-label', welcome ? 'Tu cuaderno de Ingeniería Mecánica' : subject.title),
     title,
-    el('p', 'hero-text', welcome ? 'Tus prácticas de laboratorio, paso a paso. Vuelve a la última lección o elige qué preparar hoy.' : 'Practica cómo conectar, medir y calcular con los esquemas y las fotos de tus ejercicios.'),
+    el('p', 'hero-text', welcome ? 'Repasa tus prácticas de laboratorio a tu ritmo.' : 'Aprende a conectar, medir y calcular con los esquemas y las fotos de tus ejercicios.'),
     actions,
   );
   if (welcome) {
@@ -106,11 +110,10 @@ function hero(subject, welcome = false) {
 
   const figure = el('figure', 'hero-figure');
   const image = el('img');
-  image.src = asset(welcome ? 'osciloscopio-portada.webp' : 'portada.webp');
-  image.alt = welcome ? 'Ilustración de un osciloscopio con una onda en la pantalla.' : 'Ilustración de un reóstato y un multímetro.';
+  image.src = asset(welcome ? 'mesa-de-estudio.webp' : 'banco.webp');
+  image.alt = welcome ? 'Cuaderno cuadriculado abierto y un lápiz sobre una mesa de madera clara.' : 'Reóstato y pinzas amperimétricas en el banco de prácticas.';
   image.fetchPriority = 'high';
   figure.append(image);
-  if (welcome) figure.append(el('figcaption', 'photo-caption', 'Osciloscopio · Ilustración'));
   hero.append(copy, figure);
   return hero;
 }
@@ -437,7 +440,7 @@ function render({ focus = false } = {}) {
   }
 
   if (viewer.open) viewer.close();
-  document.title = !subjectId ? 'Cuaderno de Izaro' : (isMaterial ? 'Material' : lesson?.title ?? subject.shortTitle) + ' · Cuaderno de Izaro';
+  document.title = !subjectId ? 'Cuaderno de prácticas' : (isMaterial ? 'Material' : lesson?.title ?? subject.shortTitle) + ' · Cuaderno de prácticas';
   main.replaceChildren(isMaterial ? material() : lesson ? study(subject, lesson) : subjectId ? home(subject) : hub());
   const section = lessonId && !lesson ? document.getElementById(lessonId) : null;
   if (section) {
