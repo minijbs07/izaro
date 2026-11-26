@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fc">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Aprende a reconocer, conectar y medir circuitos eléctricos con un cuaderno interactivo de laboratorio.">
+  <title>Cuaderno · Tecnología eléctrica</title>
+  <link rel="icon" href="./assets/cuaderno.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Cuaderno</span>
+      </a>
+      <nav class="main-nav glass" aria-label="Navegación principal">
+        <a href="#" data-nav="estudiar">Estudiar</a>
+        <a href="#material" data-nav="material">Material</a>
+      </nav>
+    </div>
+  </header>
+  <main id="contenido" class="layout" tabindex="-1"></main>
+  <footer class="site-footer layout"><span>Cuaderno de prácticas</span><span>Ingeniería Mecánica</span></footer>
+  <dialog id="visor" class="viewer" aria-labelledby="visor-titulo">
+    <div class="viewer-head">
+      <h2 id="visor-titulo"></h2>
+      <button type="button" class="button quiet" id="cerrar-visor">Cerrar</button>
+    </div>
+    <div id="visor-archivo" class="viewer-frame"></div>
+  </dialog>
+  <noscript><p>Activa JavaScript para utilizar las simulaciones y abrir el material.</p></noscript>
+</body>
+</html>
