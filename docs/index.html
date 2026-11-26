@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7fc">
+  <meta name="theme-color" content="#f8f7fb">
   <meta name="color-scheme" content="light">
   <meta name="robots" content="noindex">
-  <meta name="description" content="Aprende a reconocer, conectar y medir circuitos eléctricos con un cuaderno interactivo de laboratorio.">
-  <title>Cuaderno · Tecnología eléctrica</title>
-  <link rel="icon" href="./assets/cuaderno.svg" type="image/svg+xml">
+  <meta name="description" content="El cuaderno de prácticas de Izaro. Aprende circuitos eléctricos con tus fotos, ejercicios y simulaciones.">
+  <title>Cuaderno de Izaro</title>
+  <link rel="icon" href="/assets/cuaderno.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -17,21 +17,36 @@
   <header class="site-header">
     <div class="header-inner">
       <a href="#" class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span>Cuaderno</span>
+        <img src="/assets/cuaderno.svg" width="36" height="36" alt="">
+        <span>Cuaderno de Izaro</span>
       </a>
       <nav class="main-nav glass" aria-label="Navegación principal">
-        <a href="#" data-nav="estudiar">Mis asignaturas</a>
+        <a href="#" data-nav="inicio">Inicio</a>
+        <a href="#electrica" data-nav="estudiar">Asignaturas</a>
         <a href="#material" data-nav="material">Material</a>
       </nav>
+      <button type="button" id="abrir-buscador" class="search-trigger" aria-label="Buscar en el cuaderno"><span>Buscar</span><kbd aria-hidden="true">⌘ K</kbd></button>
     </div>
   </header>
   <main id="contenido" class="layout" tabindex="-1"></main>
-  <footer class="site-footer layout"><span>Cuaderno de prácticas</span><span>Ingeniería Mecánica</span></footer>
+  <footer class="site-footer layout"><span>Cuaderno de Izaro</span><span>2.º de Ingeniería Mecánica · EHU</span></footer>
+  <dialog id="buscador" class="viewer search-dialog" aria-labelledby="buscador-titulo">
+    <div class="viewer-head">
+      <h2 id="buscador-titulo">Buscar en el cuaderno</h2>
+      <button type="button" class="button quiet" id="cerrar-buscador">Cerrar</button>
+    </div>
+    <label class="sr-only" for="consulta">Palabra o tema de estudio</label>
+    <input type="search" id="consulta" class="text-input search-input" placeholder="Reóstato, Kirchhoff, bobina…" autocomplete="off">
+    <p id="resumen-busqueda" class="search-summary" aria-live="polite"></p>
+    <ul id="resultados" class="search-results"></ul>
+  </dialog>
   <dialog id="visor" class="viewer" aria-labelledby="visor-titulo">
     <div class="viewer-head">
       <h2 id="visor-titulo"></h2>
-      <button type="button" class="button quiet" id="cerrar-visor">Cerrar</button>
+      <div class="viewer-buttons">
+        <button type="button" class="button quiet" id="zoom-visor" aria-pressed="false">Ampliar ×2</button>
+        <button type="button" class="button quiet" id="cerrar-visor">Cerrar</button>
+      </div>
     </div>
     <div id="visor-archivo" class="viewer-frame"></div>
   </dialog>

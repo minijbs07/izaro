@@ -1,6 +1,9 @@
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/space-grotesk';
+import { setupSearch } from './search.js';
 import { subjects } from './content/index.js';
 import { experiments } from './experiments.js';
-import { button, el, icon, link } from './ui.js';
+import { asset, button, choices, el, icon, link } from './ui.js';
 
 const main = document.querySelector('main');
 const viewer = document.querySelector('#visor');
@@ -34,28 +37,80 @@ function lessonKey(subject, lesson) {
   return subject.id + '/' + lesson.id;
 }
 
-function hero(subject) {
-  const hero = el('section', 'hero');
+const practiceInfo = [
+  { name: 'El banco de laboratorio', image: 'banco.webp', description: 'Reconoce el equipo, conecta las puntas y ajusta el reóstato.' },
+  { name: 'Corriente continua', image: 'ensayo-esquema.webp', description: 'Sigue la corriente por cada rama y resuelve las tablas de medidas.' },
+  { name: 'Corriente alterna', image: 'onda.webp', description: 'Lee la onda y calcula el desfase y las potencias de la bobina.' },
+];
+
+const recentKey = 'cuaderno.izaro.ultima-leccion.v1';
+
+function recentLesson() {
+  try { return localStorage.getItem(recentKey); }
+  catch { return null; }
+}
+
+function rememberLesson(subject, lesson) {
+  try { localStorage.setItem(recentKey, lessonKey(subject, lesson)); }
+  catch { /* El cuaderno sigue disponible sin almacenamiento local. */ }
+}
+
+function studyTarget(subject) {
+  const recent = subject.lessons.find(item => lessonKey(subject, item) === recentLesson());
+  const pending = subject.lessons.find(item => !current.has(lessonKey(subject, item)));
+  if (recent && !current.has(lessonKey(subject, recent))) return { lesson: recent, label: 'Continuar' };
+  if (pending) return { lesson: pending, label: recent ? 'Continuar' : 'Empezar' };
+  return { lesson: recent ?? subject.lessons[0], label: 'Repasar' };
+}
+
+function action(text, href, className = 'button primary') {
+  const anchor = link(text, href, className);
+  anchor.append(icon('arrow'));
+  return anchor;
+}
+
+function progressMeter(done, total, name) {
+  const meter = el('progress');
+  meter.value = done;
+  meter.max = total;
+  meter.setAttribute('aria-label', name);
+  return meter;
+}
+
+function hero(subject, welcome = false) {
+  const hero = el('section', welcome ? 'hero hero-welcome' : 'hero hero-course');
   const copy = el('div', 'hero-copy');
-  const title = el('h1', '', 'Circuitos,');
-  title.append(el('span', '', 'desde cero.'));
-  const actions = el('div', 'hero-actions');
-  const next = subject.lessons.find(lesson => !current.has(lessonKey(subject, lesson)));
-  const hasProgress = subject.lessons.some(lesson => current.has(lessonKey(subject, lesson)));
+  const title = el('h1', '', welcome ? 'Hola, ' : 'Circuitos, ');
+  title.append(el('span', '', welcome ? 'Izaro.' : 'desde cero.'));
+  const target = studyTarget(subject);
+  const actions = el('div', 'hero-actions flex flex-wrap items-center gap-3');
   actions.append(
-    link(!next ? 'Repasar' : hasProgress ? 'Continuar' : 'Empezar', routeFor(subject, next ?? subject.lessons[0]), 'button primary'),
-    link('Ver material', '#material', 'button glass'),
+    action(target.label, routeFor(subject, target.lesson)),
+    link(welcome ? 'Ver asignatura' : 'Ver material', welcome ? routeFor(subject) : '#material', 'button hero-secondary'),
   );
-  copy.append(el('p', 'subject-label', subject.title), title, el('p', 'hero-text', 'Reconoce el equipo, conecta cada cable y aprende a medir. Practica en pantalla antes de entrar al laboratorio.'), actions);
+  copy.append(
+    el('p', 'subject-label', welcome ? 'Tu cuaderno de Ingeniería Mecánica' : subject.title),
+    title,
+    el('p', 'hero-text', welcome ? 'Tus prácticas de laboratorio, paso a paso. Vuelve a la última lección o elige qué preparar hoy.' : 'Practica cómo conectar, medir y calcular con los esquemas y las fotos de tus ejercicios.'),
+    actions,
+  );
+  if (welcome) {
+    const active = el('div', 'hero-resume flex items-center gap-3');
+    const part = el('span', 'resume-icon');
+    part.append(icon(target.lesson.icon));
+    const detail = el('span', 'grid gap-0.5');
+    detail.append(el('small', '', target.label === 'Empezar' ? 'Primera lección' : target.label === 'Repasar' ? 'Repaso' : 'Tu próxima lección'), link(target.lesson.title, routeFor(subject, target.lesson)));
+    active.append(part, detail);
+    copy.append(active);
+  }
 
   const figure = el('figure', 'hero-figure');
   const image = el('img');
-  image.src = './assets/portada.webp';
-  image.alt = 'Ilustración de un reóstato de laboratorio y un multímetro de mano.';
-  image.width = 1250;
-  image.height = 834;
+  image.src = asset(welcome ? 'osciloscopio-portada.webp' : 'portada.webp');
+  image.alt = welcome ? 'Ilustración de un osciloscopio con una onda en la pantalla.' : 'Ilustración de un reóstato y un multímetro.';
   image.fetchPriority = 'high';
-  figure.append(image, el('figcaption', 'glass photo-caption', 'Reóstato y multímetro · Ilustración'));
+  figure.append(image);
+  if (welcome) figure.append(el('figcaption', 'photo-caption', 'Osciloscopio · Ilustración'));
   hero.append(copy, figure);
   return hero;
 }
@@ -66,10 +121,7 @@ function lessonList(subject, heading, ids) {
   const lessons = ids ? ids.map(id => subject.lessons.find(item => item.id === id)) : subject.lessons;
   const completed = lessons.filter(lesson => current.has(lessonKey(subject, lesson))).length;
   const progress = el('div', 'course-progress');
-  const meter = el('progress');
-  meter.value = completed;
-  meter.max = lessons.length;
-  meter.setAttribute('aria-label', 'Lecciones completadas en ' + subject.shortTitle);
+  const meter = progressMeter(completed, lessons.length, 'Lecciones completadas en ' + heading);
   progress.append(meter, el('span', '', completed + ' de ' + lessons.length + ' completadas'));
   top.append(el('h2', '', heading), progress);
 
@@ -101,25 +153,44 @@ function lessonList(subject, heading, ids) {
 
 function hub() {
   const root = el('div', 'hub');
-  const header = el('header', 'welcome');
-  header.append(el('p', 'subject-label', 'Tu cuaderno de Ingeniería Mecánica'), el('h1', '', 'Hola, Izaro.'), el('p', 'welcome-note', '¿Qué quieres practicar hoy?'));
+  const subject = subjects[0];
+  root.append(hero(subject, true));
+
   const shelf = el('section', 'subject-shelf');
-  shelf.append(el('h2', '', 'Tus asignaturas'));
-  for (const subject of subjects) {
-    const card = link('', routeFor(subject), 'subject-card glass');
-    const copy = el('div');
-    const done = subject.lessons.filter(lesson => current.has(lessonKey(subject, lesson))).length;
-    copy.append(el('p', 'subject-label', done + ' de ' + subject.lessons.length + ' lecciones vistas'), el('h3', '', subject.title), el('span', 'button primary', 'Abrir asignatura'));
-    card.append(copy);
-    if (subject === subjects[0]) {
-      const photo = el('img');
-      photo.src = './assets/portada.webp';
-      photo.alt = 'Ilustración de un reóstato y un multímetro';
-      card.append(photo);
-    }
-    shelf.append(card);
+  const heading = el('div', 'section-top');
+  const titles = el('div', 'grid gap-2');
+  titles.append(el('p', 'eyebrow', subject.shortTitle), el('h2', '', 'Tus prácticas'));
+  heading.append(titles, action('Ver temario', routeFor(subject), 'button button-bordered'));
+  const grid = el('div', 'grid gap-4 md:grid-cols-3');
+  for (const [index, info] of practiceInfo.entries()) {
+    const lessons = subject.lessons.filter(item => item.practice === index + 1);
+    if (!lessons.length) continue;
+    const done = lessons.filter(item => current.has(lessonKey(subject, item))).length;
+    const card = link('', routeFor(subject) + '/practica-' + (index + 1), 'practice-card practice-' + (index + 1));
+    const figure = el('div', 'practice-photo');
+    const image = el('img');
+    image.src = asset(info.image);
+    image.alt = '';
+    figure.append(image);
+    const copy = el('div', 'practice-copy grid gap-2');
+    copy.append(el('p', 'eyebrow', 'Práctica ' + (index + 1)), el('h3', '', info.name), el('p', 'practice-description', info.description));
+    const progress = el('div', 'practice-progress flex items-center gap-3');
+    progress.append(progressMeter(done, lessons.length, 'Progreso en ' + info.name), el('span', '', done + ' de ' + lessons.length));
+    const open = el('span', 'practice-arrow');
+    open.append(icon('arrow'));
+    copy.append(progress, open);
+    card.append(figure, copy);
+    grid.append(card);
   }
-  root.append(header, shelf);
+  shelf.append(heading, grid);
+  root.append(shelf);
+
+  if (subjects.length > 1) {
+    const more = el('section', 'subject-shelf');
+    more.append(el('h2', '', 'Más asignaturas'));
+    for (const item of subjects.slice(1)) more.append(action(item.title, routeFor(item), 'button button-bordered'));
+    root.append(more);
+  }
   return root;
 }
 
@@ -173,11 +244,12 @@ function home(subject) {
     fragment.append(nav);
   }
   if (subject === subjects[0]) {
-    const headings = ['El banco de laboratorio', 'Corriente continua', 'Corriente alterna'];
     for (const group of new Set(subject.lessons.map(lesson => lesson.practice))) {
       const ids = subject.lessons.filter(lesson => lesson.practice === group).map(lesson => lesson.id);
-      const heading = group ? 'Práctica ' + group + ' · ' + (headings[group - 1] ?? 'Ejercicios') : 'Más lecciones';
-      fragment.append(lessonList(subject, heading, ids));
+      const heading = group ? 'Práctica ' + group + ' · ' + (practiceInfo[group - 1]?.name ?? 'Ejercicios') : 'Más lecciones';
+      const list = lessonList(subject, heading, ids);
+      if (group) { list.id = 'practica-' + group; list.tabIndex = -1; }
+      fragment.append(list);
     }
   } else fragment.append(lessonList(subject, 'Recorrido'));
   return fragment;
@@ -188,14 +260,14 @@ function referenceCard(ref) {
   const caption = el('div', 'reference-caption');
   caption.append(el('h3', '', ref.title), el('p', '', ref.detail));
   if (!ref.image) {
-    card.append(caption, link('Abrir documento', './assets/' + ref.file, 'button glass'));
+    card.append(caption, link('Abrir documento', asset(ref.file), 'button glass'));
     return card;
   }
 
   const thumbnail = button('', 'reference-image');
   thumbnail.setAttribute('aria-label', 'Ampliar ' + ref.title.toLowerCase());
   const image = el('img');
-  image.src = './assets/' + ref.image;
+  image.src = asset(ref.image);
   image.alt = ref.alt;
   if (ref.width && ref.height) { image.width = ref.width; image.height = ref.height; }
   image.loading = 'lazy';
@@ -207,7 +279,21 @@ function referenceCard(ref) {
     const full = el('img');
     full.src = image.src;
     full.alt = ref.alt;
-    viewerBody.replaceChildren(full, el('p', '', ref.detail));
+    const frame = el('div', 'image-window');
+    frame.tabIndex = 0;
+    frame.setAttribute('role', 'region');
+    frame.setAttribute('aria-label', 'Foto de práctica');
+    frame.append(full);
+    viewerBody.replaceChildren(frame, el('p', '', ref.detail));
+    const zoomButton = document.querySelector('#zoom-visor');
+    zoomButton.textContent = 'Ampliar ×2';
+    zoomButton.setAttribute('aria-pressed', 'false');
+    zoomButton.onclick = () => {
+      const expanded = frame.classList.toggle('is-zoomed');
+      zoomButton.textContent = expanded ? 'Ajustar foto' : 'Ampliar ×2';
+      zoomButton.setAttribute('aria-pressed', String(expanded));
+      if (expanded) frame.focus();
+    };
     viewer.showModal();
   });
   card.append(thumbnail, caption);
@@ -229,7 +315,20 @@ function material() {
   head.append(el('h1', '', 'Material'), el('p', '', 'Fotos y esquemas de las prácticas. Toca una imagen para ampliarla.'));
   fragment.append(head);
   for (const subject of subjects) {
-    if (subject.references?.length) fragment.append(referenceSection(subject.references, subject.shortTitle));
+    if (!subject.references?.length) continue;
+    const section = el('section', 'ref-section material-grid');
+    const gallery = el('div', 'reference-grid');
+    function show(group) {
+      const ids = group === 'all' ? null : new Set(subject.lessons
+        .filter(lesson => lesson.practice === Number(group)).flatMap(lesson => lesson.refs ?? []));
+      gallery.replaceChildren(...subject.references.filter(ref => !ids || ids.has(ref.id)).map(referenceCard));
+    }
+    const groups = [...new Set(subject.lessons.map(lesson => lesson.practice).filter(Boolean))];
+    section.append(el('h2', '', subject.shortTitle));
+    if (groups.length > 1) section.append(choices('Filtrar material por práctica', [['all', 'Todas'], ...groups.map(group => [String(group), 'Práctica ' + group])], 'all', show));
+    section.append(gallery);
+    show('all');
+    fragment.append(section);
   }
 
   const notes = el('section', 'source-list');
@@ -297,8 +396,10 @@ function study(subject, lesson) {
   const fragment = document.createDocumentFragment();
   const index = subject.lessons.indexOf(lesson);
   const head = el('header', 'lesson-heading');
+  rememberLesson(subject, lesson);
   const meta = el('div', 'lesson-meta');
   meta.append(link(subject.shortTitle, routeFor(subject)), el('span', '', 'Lección ' + (index + 1) + ' de ' + subject.lessons.length));
+  if (lesson.practice) meta.append(link('Práctica ' + lesson.practice, routeFor(subject) + '/practica-' + lesson.practice));
   head.append(meta, el('h1', '', lesson.title), el('p', '', lesson.intro));
 
   const body = el('div', 'lesson-body');
@@ -329,15 +430,20 @@ function render({ focus = false } = {}) {
   const subject = subjects.find(item => item.id === subjectId) ?? subjects[0];
   const lesson = subject.lessons.find(item => item.id === lessonId);
   const isMaterial = hash === 'material';
+  const tabName = isMaterial ? 'material' : subjectId ? 'estudiar' : 'inicio';
   for (const tab of document.querySelectorAll('[data-nav]')) {
-    if (tab.dataset.nav === (isMaterial ? 'material' : 'estudiar')) tab.setAttribute('aria-current', 'page');
+    if (tab.dataset.nav === tabName) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
   }
 
   if (viewer.open) viewer.close();
-  document.title = (isMaterial ? 'Material' : lesson?.title ?? subject.shortTitle) + ' · Cuaderno';
+  document.title = !subjectId ? 'Cuaderno de Izaro' : (isMaterial ? 'Material' : lesson?.title ?? subject.shortTitle) + ' · Cuaderno de Izaro';
   main.replaceChildren(isMaterial ? material() : lesson ? study(subject, lesson) : subjectId ? home(subject) : hub());
-  if (focus) {
+  const section = lessonId && !lesson ? document.getElementById(lessonId) : null;
+  if (section) {
+    section.scrollIntoView();
+    section.focus({ preventScroll: true });
+  } else if (focus) {
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
   }
@@ -351,4 +457,5 @@ document.querySelector('#cerrar-visor').addEventListener('click', () => viewer.c
 viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
 viewer.addEventListener('close', () => viewerBody.replaceChildren());
 window.addEventListener('hashchange', () => render({ focus: true }));
+setupSearch(subjects, routeFor);
 render();

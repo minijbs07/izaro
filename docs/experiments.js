@@ -1,4 +1,4 @@
-import { button, choices, el } from './ui.js';
+import { asset, button, choices, el } from './ui.js';
 
 const colors = {
   ink: '#24243d', quiet: '#625d79', accent: '#5746c9',
@@ -120,7 +120,7 @@ function bench() {
   for (const [filename, alt, hotspots] of photos) {
     const frame = el('div', 'bench-photo');
     const img = el('img');
-    img.src = './assets/' + filename;
+    img.src = asset(filename);
     img.alt = alt;
     frame.append(img);
     for (const [id, number] of hotspots) {

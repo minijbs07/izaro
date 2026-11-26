@@ -1,4 +1,6 @@
 const symbols = {
+  search: 'M16 16l4 4 M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z',
+  arrow: 'M4 12h15m-6-6 6 6-6 6',
   bolt: 'M13 2 4 14h7l-1 8 10-12h-7l1-8Z',
   bench: 'M3 5h18v10H3z M6 19h12 M8 15v4 M16 15v4 M7 10h3 M15 9v2 M18 9v2',
   branches: 'M3 12h3m12 0h3M6 12V6h12v6m-12 0v6h12v-6 M10 6h4m-4 12h4',
@@ -54,4 +56,8 @@ export function choices(label, items, current, onSelect) {
     group.append(option);
   }
   return group;
+}
+
+export function asset(name) {
+  return import.meta.env.BASE_URL + 'assets/' + name;
 }
