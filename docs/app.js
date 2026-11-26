@@ -60,20 +60,21 @@ function hero(subject) {
   return hero;
 }
 
-function lessonList(subject, heading) {
+function lessonList(subject, heading, ids) {
   const area = el('section', 'study-path');
   const top = el('div', 'section-top');
-  const completed = subject.lessons.filter(lesson => current.has(lessonKey(subject, lesson))).length;
+  const lessons = ids ? ids.map(id => subject.lessons.find(item => item.id === id)) : subject.lessons;
+  const completed = lessons.filter(lesson => current.has(lessonKey(subject, lesson))).length;
   const progress = el('div', 'course-progress');
   const meter = el('progress');
   meter.value = completed;
-  meter.max = subject.lessons.length;
+  meter.max = lessons.length;
   meter.setAttribute('aria-label', 'Lecciones completadas en ' + subject.shortTitle);
-  progress.append(meter, el('span', '', completed + ' de ' + subject.lessons.length + ' completadas'));
+  progress.append(meter, el('span', '', completed + ' de ' + lessons.length + ' completadas'));
   top.append(el('h2', '', heading), progress);
 
   const list = el('ol', 'lesson-list');
-  for (const [index, lesson] of subject.lessons.entries()) {
+  for (const [index, lesson] of lessons.entries()) {
     const item = el('li');
     const card = link('', routeFor(subject, lesson), 'lesson-link');
     const mark = el('span', 'lesson-mark theme-' + (index % 5));
@@ -98,6 +99,58 @@ function lessonList(subject, heading) {
   return area;
 }
 
+function hub() {
+  const root = el('div', 'hub');
+  const header = el('header', 'welcome');
+  header.append(el('p', 'subject-label', 'Tu cuaderno de Ingeniería Mecánica'), el('h1', '', 'Hola, Izaro.'), el('p', 'welcome-note', '¿Qué quieres practicar hoy?'));
+  const shelf = el('section', 'subject-shelf');
+  shelf.append(el('h2', '', 'Tus asignaturas'));
+  for (const subject of subjects) {
+    const card = link('', routeFor(subject), 'subject-card glass');
+    const copy = el('div');
+    const done = subject.lessons.filter(lesson => current.has(lessonKey(subject, lesson))).length;
+    copy.append(el('p', 'subject-label', done + ' de ' + subject.lessons.length + ' lecciones vistas'), el('h3', '', subject.title), el('span', 'button primary', 'Abrir asignatura'));
+    card.append(copy);
+    if (subject === subjects[0]) {
+      const photo = el('img');
+      photo.src = './assets/portada.webp';
+      photo.alt = 'Ilustración de un reóstato y un multímetro';
+      card.append(photo);
+    }
+    shelf.append(card);
+  }
+  root.append(header, shelf);
+  return root;
+}
+
+function worksheet(lesson) {
+  const [question, expected, unit, explanation] = lesson.exercise;
+  const section = el('section', 'experiment');
+  const form = el('form', 'ohm-form');
+  const prompt = el('label', '', question);
+  prompt.htmlFor = 'respuesta';
+  const field = el('input', 'text-input');
+  field.id = prompt.htmlFor;
+  field.inputMode = 'decimal';
+  field.placeholder = unit || 'Resultado';
+  const check = button('Comprobar', 'button primary');
+  check.type = 'submit';
+  const reveal = button('Ver cálculo');
+  const status = el('p', 'lab-feedback');
+  status.setAttribute('aria-live', 'polite');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const typed = field.value.trim().replace(',', '.');
+    const right = typed !== '' && Math.abs(Number(typed) - expected) <= 0.0051;
+    status.textContent = right ? 'Correcto. ' + explanation : 'Revisa las unidades y el orden de las operaciones. Puedes consultar el cálculo.';
+    status.dataset.result = right ? 'correct' : 'retry';
+  });
+  reveal.onclick = () => { status.textContent = explanation; status.dataset.result = 'hint'; };
+  form.append(prompt, field, check, reveal, status);
+  section.append(el('h2', '', 'Resuelve la fila'), form);
+  return section;
+}
+
 function home(subject) {
   const fragment = document.createDocumentFragment();
   if (subject === subjects[0]) {
@@ -119,7 +172,14 @@ function home(subject) {
     }
     fragment.append(nav);
   }
-  fragment.append(lessonList(subject, 'Recorrido'));
+  if (subject === subjects[0]) {
+    const headings = ['El banco de laboratorio', 'Corriente continua', 'Corriente alterna'];
+    for (const group of new Set(subject.lessons.map(lesson => lesson.practice))) {
+      const ids = subject.lessons.filter(lesson => lesson.practice === group).map(lesson => lesson.id);
+      const heading = group ? 'Práctica ' + group + ' · ' + (headings[group - 1] ?? 'Ejercicios') : 'Más lecciones';
+      fragment.append(lessonList(subject, heading, ids));
+    }
+  } else fragment.append(lessonList(subject, 'Recorrido'));
   return fragment;
 }
 
@@ -137,8 +197,7 @@ function referenceCard(ref) {
   const image = el('img');
   image.src = './assets/' + ref.image;
   image.alt = ref.alt;
-  image.width = ref.width;
-  image.height = ref.height;
+  if (ref.width && ref.height) { image.width = ref.width; image.height = ref.height; }
   image.loading = 'lazy';
   const zoom = el('span', 'zoom-label', 'Ampliar');
   zoom.setAttribute('aria-hidden', 'true');
@@ -243,7 +302,7 @@ function study(subject, lesson) {
   head.append(meta, el('h1', '', lesson.title), el('p', '', lesson.intro));
 
   const body = el('div', 'lesson-body');
-  const interactive = experiments[lesson.lab]?.();
+  const interactive = lesson.exercise ? worksheet(lesson) : experiments[lesson.lab]?.();
   if (interactive) {
     const aside = el('aside', 'lesson-lab glass');
     aside.setAttribute('aria-label', 'Práctica interactiva');
@@ -251,9 +310,15 @@ function study(subject, lesson) {
     body.append(aside);
   }
   body.append(stepsFor(lesson));
-  fragment.append(head, body);
+  fragment.append(head);
   const refs = (subject.references ?? []).filter(ref => lesson.refs?.includes(ref.id));
-  if (refs.length) fragment.append(referenceSection(refs));
+  if (lesson.exercise && refs.length) {
+    const evidence = referenceSection(refs, 'Observa tu material');
+    evidence.classList.add('lesson-evidence');
+    fragment.append(evidence);
+  }
+  fragment.append(body);
+  if (!lesson.exercise && refs.length) fragment.append(referenceSection(refs));
   fragment.append(studyNavigation(subject, lesson, index));
   return fragment;
 }
@@ -271,7 +336,7 @@ function render({ focus = false } = {}) {
 
   if (viewer.open) viewer.close();
   document.title = (isMaterial ? 'Material' : lesson?.title ?? subject.shortTitle) + ' · Cuaderno';
-  main.replaceChildren(isMaterial ? material() : lesson ? study(subject, lesson) : home(subject));
+  main.replaceChildren(isMaterial ? material() : lesson ? study(subject, lesson) : subjectId ? home(subject) : hub());
   if (focus) {
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });

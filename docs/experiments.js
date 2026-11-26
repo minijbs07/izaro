@@ -333,9 +333,9 @@ function rheostat() {
   slider.type = 'range';
   slider.id = 'posicion';
   slider.min = '0';
-  slider.max = '100';
-  slider.step = '0.1';
-  slider.value = '50';
+  slider.max = '330';
+  slider.step = '1';
+  slider.value = '165';
   const position = el('span', 'position');
   const positionLabel = el('label', 'range-label', 'Cursor desde A');
   positionLabel.htmlFor = slider.id;
@@ -349,8 +349,9 @@ function rheostat() {
   let pair = 'AC';
 
   function update() {
-    const cursor = Number(slider.value);
-    const resistance = { AC: 3.3 * cursor, CB: 3.3 * (100 - cursor), AB: 330 }[pair];
+    const fromA = Number(slider.value);
+    const cursor = 100 * fromA / 330;
+    const resistance = { AC: fromA, CB: 330 - fromA, AB: 330 }[pair];
     const x = 28 + 304 * cursor / 100;
     const left = pair === 'CB' ? x : 28;
     const right = pair === 'AC' ? x : 332;
@@ -370,10 +371,10 @@ function rheostat() {
       label(ctx, 'B', 332, 111);
       label(ctx, 'C', x, 24);
     });
-    const target = pair !== 'AB' && Math.abs(resistance - 60) < 1;
+    const target = pair !== 'AB' && resistance === 60;
     feedback.dataset.result = target ? 'correct' : 'hint';
     let message;
-    if (target) message = 'Ya estás a menos de 1 Ω del objetivo.';
+    if (target) message = 'Objetivo conseguido. Entre estos dos bornes hay exactamente 60 Ω.';
     else if (pair === 'AB') message = 'Entre los bornes fijos, el cursor no cambia la lectura.';
     else message = (resistance > 60 ? 'Para bajar la lectura, acerca' : 'Para subir la lectura, aleja') + ' el cursor del borne ' + (pair === 'AC' ? 'A.' : 'B.');
     if (feedback.textContent !== message) feedback.textContent = message;
@@ -383,8 +384,17 @@ function rheostat() {
     pair = id;
     update();
   });
+  const fine = el('div', 'lab-controls');
+  for (const [amount, caption] of [[-1, 'Hacia A · 1 Ω'], [1, 'Hacia B · 1 Ω']]) {
+    const control = button(caption);
+    control.addEventListener('click', () => {
+      slider.value = Math.max(0, Math.min(330, Number(slider.value) + amount));
+      update();
+    });
+    fine.append(control);
+  }
   slider.addEventListener('input', update);
-  section.append(el('h2', '', 'Busca 60 Ω'), el('p', 'lab-hint', 'Elige dos bornes, mueve el cursor y mira qué parte estás midiendo.'), modes, schematic.canvas, positionLabel, slider, display, feedback);
+  section.append(el('h2', '', 'Busca 60 Ω'), el('p', 'lab-hint', 'Elige dos bornes, mueve el cursor y mira qué parte estás midiendo.'), modes, schematic.canvas, positionLabel, slider, fine, display, feedback);
   update();
   return section;
 }

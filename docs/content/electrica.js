@@ -1,10 +1,12 @@
+import { practicas } from './practicas.js';
+
 export const electrica = {
   id: 'electrica',
   title: 'Fundamentos de Tecnología Eléctrica',
   shortTitle: 'Tecnología eléctrica',
   lessons: [
     {
-      id: 'mesa', title: 'La mesa de prácticas', icon: 'bench',
+      practice: 1, id: 'mesa', title: 'La mesa de prácticas', icon: 'bench',
       summary: 'Reconoce la fuente, el polímetro, la pinza y el reóstato.',
       intro: 'Antes del primer cable, distingue qué aparato alimenta el circuito, qué piezas forman el montaje y qué instrumentos sirven para observarlo.',
       lab: 'mesa', refs: ['mesa', 'panel'],
@@ -17,7 +19,7 @@ export const electrica = {
       ],
     },
     {
-      id: 'conexiones', title: 'Serie y paralelo', icon: 'branches',
+      practice: 1, id: 'conexiones', title: 'Serie y paralelo', icon: 'branches',
       summary: 'Pasa del esquema a los cables, unión por unión.',
       intro: 'Un borne es un lugar donde conectas un cable. Varios bornes unidos directamente por cable forman el mismo nodo. Dibuja y nombra esos nodos antes de montar.',
       lab: 'conexiones', refs: ['ensayo'],
@@ -29,7 +31,7 @@ export const electrica = {
       ],
     },
     {
-      id: 'medidas', title: 'Medir sin improvisar', icon: 'meter',
+      practice: 1, id: 'medidas', title: 'Medir sin improvisar', icon: 'meter',
       summary: 'Elige dónde van las puntas y cuándo usar la pinza.',
       intro: 'La tensión se mide entre dos puntos. La corriente se mide en un camino concreto. La resistencia se mide en la pieza aislada y sin alimentación.',
       lab: 'medidas', refs: ['mesa', 'ensayo'],
@@ -41,7 +43,7 @@ export const electrica = {
       ],
     },
     {
-      id: 'reostato', title: 'Ajustar el reóstato', icon: 'slider',
+      practice: 1, id: 'reostato', title: 'Ajustar el reóstato', icon: 'slider',
       summary: 'Encuentra los bornes y deja la resistencia en 60 Ω.',
       intro: 'El reóstato tiene un recorrido resistivo completo entre A y B. C está unido a un contacto móvil, llamado cursor. Al desplazarlo eliges cuánto recorrido queda entre C y el extremo que uses.',
       lab: 'reostato', refs: ['guion-reostato', 'mesa'],
@@ -52,8 +54,9 @@ export const electrica = {
         ['Usa el mismo par al montar', 'Cuando consigas el valor, retira las puntas. Conserva la posición y usa A y C en el circuito. El extremo que queda libre se deja sin conectar en este ejercicio. Antes de alimentar, revisa la tensión y los límites indicados en el guion. Un ajuste casi a cero puede provocar demasiada corriente.'],
       ],
     },
+    ...practicas.filter(lesson => lesson.practice === 1),
     {
-      id: 'ohm', title: 'Tu primer ensayo', icon: 'wave',
+      practice: 2, id: 'ohm', title: 'Tu primer ensayo', icon: 'wave',
       summary: 'Lee una medida real y encuentra la resistencia con V e I.',
       intro: 'En corriente continua, el primer ensayo de la práctica 2 mide tensión y corriente varias veces con el cursor del reóstato fijo. Cada pareja de lecturas permite estimar su resistencia.',
       lab: 'ohm', refs: ['ensayo'],
@@ -64,10 +67,21 @@ export const electrica = {
         ['Qué verás al pasar a alterna', 'En las fotos de la práctica 3 aparecen una onda en el osciloscopio y un ensayo de una bobina. La bobina responde al cambio de corriente y puede introducir un desfase entre tensión e intensidad. El guion completo permitirá explicar ese ensayo y el método de los tres voltímetros con sus conexiones exactas.'],
       ],
     },
+    ...practicas.filter(lesson => lesson.practice > 1),
   ],
 };
 
 export const references = [
+  {id:'hoja-pinza',title:'Tabla de medida con pinza',detail:'Busca los valores de resistencia, tensión y las dos corrientes.',image:'hoja-pinza.webp',alt:'Tabla del ensayo de comparación de corriente.'},
+  {id:'tres-amp',title:'Las tres medidas de corriente',detail:'Localiza las ramas del patrón y de la carga inductiva.',image:'tres-amp.webp',alt:'Figura del ensayo con tres amperímetros.'},
+{"id": "redes", "title": "Fases y neutro", "detail": "Lee qué dos conductores identifica cada fila antes de comparar las tensiones.", "image": "redes.webp", "alt": "Fases y neutro. Lee qué dos conductores identifica cada fila antes de comparar las tensiones.", "width": 900, "height": 500},
+  {"id": "corrientes", "title": "Comparación de corrientes", "detail": "Sigue la bifurcación hacia la resistencia patrón y la incógnita.", "image": "corrientes.webp", "alt": "Comparación de corrientes. Sigue la bifurcación hacia la resistencia patrón y la incógnita.", "width": 900, "height": 456},
+  {"id": "serie-real", "title": "Dos reóstatos en la mesa", "detail": "Reconoce las dos cajas con cursor y sigue los cables por sus extremos.", "image": "serie-real.webp", "alt": "Dos reóstatos en la mesa. Reconoce las dos cajas con cursor y sigue los cables por sus extremos.", "width": 900, "height": 426},
+  {"id": "generador", "title": "Generador con carga", "detail": "Localiza el interruptor y distingue la medida en vacío de la medida con carga.", "image": "generador.webp", "alt": "Generador con carga. Localiza el interruptor y distingue la medida en vacío de la medida con carga.", "width": 900, "height": 434},
+  {"id": "curva", "title": "Curva del generador", "detail": "El eje horizontal representa la corriente y el vertical, la tensión en bornes.", "image": "curva.webp", "alt": "Curva del generador. El eje horizontal representa la corriente y el vertical, la tensión en bornes.", "width": 900, "height": 572},
+  {"id": "onda", "title": "Onda del osciloscopio", "detail": "Sigue una cresta y localiza la siguiente para reconocer un período.", "image": "onda.webp", "alt": "Onda del osciloscopio. Sigue una cresta y localiza la siguiente para reconocer un período.", "width": 900, "height": 450},
+  {"id": "tres-volt", "title": "Ensayo con tres voltímetros", "detail": "Identifica las medidas parciales y la medida que abarca todo el circuito.", "image": "tres-volt.webp", "alt": "Ensayo con tres voltímetros. Identifica las medidas parciales y la medida que abarca todo el circuito.", "width": 900, "height": 372},
+  {"id": "bobina", "title": "Modelo de la bobina", "detail": "El cobre está representado en serie con el paralelo de pérdidas e inductancia.", "image": "bobina.webp", "alt": "Modelo de la bobina. El cobre está representado en serie con el paralelo de pérdidas e inductancia.", "width": 900, "height": 446},
   { id: 'mesa', title: 'Reóstato y pinzas', detail: 'El reóstato es la caja con rejilla y mando negro. Las pinzas son los aparatos rojos con mordaza.', image: 'banco.webp', alt: 'Reóstato con rejilla a la derecha y tres pinzas amperimétricas rojas sobre la mesa.', width: 1000, height: 450 },
   { id: 'panel', title: 'Panel de alimentación', detail: 'A la izquierda están el mando y el visor. A la derecha se ven los bloques rotulados de 230 V y 400 V.', image: 'panel.webp', alt: 'Panel de laboratorio con mando circular, visor VOLT, bornes y bloques de 230 y 400 voltios.', width: 1100, height: 224 },
   { id: 'guion-reostato', title: 'Bornes del reóstato en la hoja', detail: 'Los extremos fijos son a y b. El borne c está unido al cursor. El dibujo avisa del riesgo de alimentar un tramo ajustado casi a cero.', image: 'reostato-hoja.webp', alt: 'Dibujo del reóstato con los bornes a, b y c en dos posiciones extremas del cursor.', width: 620, height: 670 },
