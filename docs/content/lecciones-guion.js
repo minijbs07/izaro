@@ -1,0 +1,122 @@
+export const leccionesGuion = [
+  {
+    practice: 1, id: 'protocolo-laboratorio', title: 'Antes, durante y después del laboratorio', icon: 'bench', refs: ['panel'],
+    summary: 'Prepara el puesto, reconoce las protecciones y organiza el informe.',
+    intro: 'El primer guion empieza por el protocolo del laboratorio. Úsalo como una secuencia de trabajo antes de abrir las tablas del informe.',
+    steps: [
+      ['Antes de ir', 'Localiza la sesión y el laboratorio en eGela. Lee el guion, lleva las figuras identificadas y apunta qué medirás. El guion 2026–27 indica que el informe se realiza en equipo y se entrega al terminar la sesión. Confirma con el profesorado las condiciones de tu grupo.'],
+      ['Prepara el puesto', 'Deja el móvil y los objetos personales fuera de la mesa. Retira anillos, pulseras y relojes. Recoge el pelo y la ropa holgada cuando corresponda. Reconoce las salidas de emergencia y los elementos de corte. Mantén manos y mesa secas y el paso libre.'],
+      ['Revisa el montaje antes de alimentar', 'Trabaja con el puesto apagado. Localiza qué salida corresponde al guion, qué magnitud mide cada instrumento y qué límites tienen los componentes. Pide revisión docente, avisa al grupo y espera autorización antes de energizar. Para cambiar un cable, un borne o un rango, sigue el procedimiento de corte y verificación del laboratorio.'],
+      ['Reconoce el riesgo eléctrico', 'Un contacto directo toca partes activas. Uno indirecto puede producirse al tocar una carcasa que se ha puesto en tensión por un fallo. El daño depende de la corriente, su tiempo de paso, el recorrido, la frecuencia y la impedancia del cuerpo. Los condensadores pueden conservar energía después del corte. Si hay una incidencia, aléjate del contacto, avisa al profesorado y sigue el protocolo de emergencia.'],
+      ['Lee las gráficas de la NTP 400', 'El guion compara zonas de efecto en gráficas de corriente frente a duración. Identifica primero si la gráfica es de CA o CC y qué recorrido corporal se supone. Busca el punto con esas dos coordenadas y lee la zona correspondiente. La gráfica explica efectos posibles bajo esas condiciones y se estudia junto al protocolo de prevención del laboratorio.'],
+      ['Cierra la sesión', 'Con el profesorado, verifica el corte antes de recoger. Devuelve el material y deja el puesto despejado. En las conclusiones cita una lectura, compárala con un valor esperado y explica una diferencia concreta o una comprobación pendiente.'],
+    ],
+    quiz: [
+      ['El montaje está cableado. ¿Qué toca antes de alimentar?', ['Revisión docente y aviso al grupo', 'Cambiar la escala con el circuito alimentado', 'Conectar cualquier salida libre'], 0, 'El guion exige revisar el montaje y avisar al grupo antes de dar tensión.'],
+      ['¿Qué dato ayuda a interpretar el efecto de una descarga?', ['Solo la etiqueta de la fuente', 'La corriente, el recorrido y cuánto tiempo dura', 'El color de las puntas'], 1, 'El guion explica que importan la intensidad, duración, frecuencia, impedancia y recorrido.'],
+    ],
+  },
+  {
+    practice: 1, id: 'bornes-polimetro', title: 'Identifica la foto correcta del polímetro', icon: 'meter', refs: ['p1-volti','p1-amperi','montajes-medida'],
+    summary: 'Responde a las dos selecciones de fotos del informe.',
+    intro: 'Las fotos de las páginas 7 y 8 se parecen mucho. Comprueba el selector y los dos conectores ocupados antes de elegir una letra.',
+    steps: [
+      ['Voltímetro de continua, informe p. 7', 'En la foto b, la punta negra va a COM y la roja entra en VΩ. El selector corresponde a tensión continua. En a, la roja ocupa una entrada de corriente. En c, COM está libre.'],
+      ['Amperímetro de continua, informe p. 8', 'En la foto c, la roja ocupa la entrada de 10 A y la negra COM. En a, falta la conexión a COM. En b, aparece una tercera conexión en VΩ que no corresponde a la medida. Elige borne y rango según el multímetro y el valor previsto.'],
+      ['Relaciona la foto con el esquema', 'El polímetro como voltímetro compara dos extremos y se dibuja en paralelo. Como amperímetro forma parte del camino de la corriente y va en serie. Para medir tensión tras medir corriente, comprueba que la punta roja ha vuelto a VΩ.'],
+      ['Termina el informe', 'Escribe por qué cambia el signo al cambiar las puntas en continua. En las conclusiones, cita la comparación entre pinza y amperímetro y una regla de montaje respaldada por tus figuras.'],
+    ],
+    quiz: [
+      ['¿Qué foto muestra el voltímetro de continua correctamente conectado?', ['a', 'b', 'c'], 1, 'En b están ocupados COM y VΩ.'],
+      ['¿Qué foto muestra el amperímetro de continua correctamente conectado?', ['a', 'b', 'c'], 2, 'En c están ocupados 10 A y COM.'],
+    ],
+  },
+  {
+    practice: 2, id: 'ohm-grafica', title: 'Dibuja I en función de U y resuelve el interruptor', icon: 'wave', refs: ['ensayo','p2-interruptor'],
+    summary: 'Completa la figura 2 y las dos preguntas de la página 3.',
+    intro: 'Cada fila de la tabla 1 te da un punto (U, I). En la figura 2 el eje horizontal es U y el vertical es I. El mismo apartado pregunta por la tensión entre los extremos de un interruptor K.',
+    steps: [
+      ['Trabaja la tabla 2', 'Para cada medida calcula Rx = U/I con U en voltios e I en amperios. Suma las resistencias de las filas válidas y divide por su número. Si I es cero, esa fila no permite obtener Rx por división.'],
+      ['Coloca los puntos y lee la pendiente', 'Traza los puntos sin unirlos como si fueran una señal temporal. Para una resistencia constante, una recta que pasa cerca del origen es lo esperado. Como I = G × U, su pendiente ΔI/ΔU es la conductancia G en siemens. La inversa es una estimación de R.'],
+      ['Con K abierto', 'No circula corriente por la conductancia. Su caída de tensión es cero, de manera que la tensión de la fuente aparece entre los extremos de K con la polaridad dibujada. Elige Vₖ = EDC.'],
+      ['Con K cerrado', 'Se cierra el lazo. En el modelo ideal los extremos de K son el mismo nodo, así que Vₖ = 0. La tensión de la fuente queda sobre la resistencia.'],
+    ],
+    lab:'ohm-grafica',
+    quiz: [
+      ['¿Qué representa la pendiente en I = f(U)?', ['La resistencia en ohmios', 'La conductancia en siemens', 'La potencia en vatios'], 1, 'I/U = 1/R. Al invertir la pendiente recuperas la resistencia.'],
+      ['Con K abierto, ¿qué tensión queda en sus extremos según el esquema?', ['0 V', 'EDC', 'La mitad de EDC'], 1, 'La corriente es cero y la resistencia no tiene caída.'],
+      ['Con K cerrado, ¿cuánto vale Vₖ en el modelo ideal?', ['EDC', 'EDC/2', '0 V'], 2, 'Los dos extremos del contacto cerrado forman el mismo nodo.'],
+    ],
+  },
+  {
+    practice: 4, id: 'tension-alterna', title: 'De la onda de red al fasor de tensión', icon:'wave', refs:['p4-tension','onda'],
+    summary:'Apartado 1 · Mide el pico, calcula el eficaz y completa la tabla 1.',
+    intro:'El informe compara la tensión que muestra el multímetro con la que deduces de la pantalla del osciloscopio. En el simulador puedes ensayar la lectura con una senoide ideal.',
+    steps:[
+      ['Lee la figura 1', 'El multímetro y CH1 observan la misma tensión fase–neutro. La figura se refiere al equipo y a las sondas del banco docente. En el laboratorio, confirma el montaje, la referencia común y la atenuación con el profesorado antes de energizar. La masa de una sonda convencional puede estar conectada a tierra.'],
+      ['Pasa de divisiones a voltios', 'Marca primero el cero del canal. La escala de CH1 del informe es 100 V/div. Cuenta las divisiones desde el cero hasta un pico y multiplica por la escala efectiva. Si mides de cresta a valle en una senoide centrada, divide Vpp entre dos para hallar el pico.'],
+      ['Completa la tabla 1', 'Anota el eficaz que da el multímetro y, en la otra columna, Vp/√2 si la señal es senoidal. Una senoide de 230 V eficaces tiene unos 325,27 V de pico y ocupa unas 3,25 divisiones desde cero a 100 V/div. El informe considera una diferencia de unos 5 V no significativa en este ensayo.'],
+      ['Dibuja y escribe el fasor', 'Elige la tensión como referencia de 0°. Dibuja la flecha de su módulo eficaz en el eje real positivo. Si calculaste 230 V, la forma polar es 230 ∠ 0° V y la cartesiana 230 + j0 V. Usa tu valor eficaz para rellenar ambas casillas.'],
+    ],
+    lab:'onda-red',
+    quiz:[['Con 100 V/div y 3,25 divisiones desde cero, ¿qué magnitud obtienes directamente?', ['325 V de pico','325 V eficaces','650 V eficaces'],0,'La distancia desde el cero hasta una cresta da el valor de pico.']],
+  },
+  {
+    practice: 4, id:'cursores-desfase', title:'Mide el desfase con los dos cursores', icon:'slider', refs:['p4-montaje','onda'],
+    summary:'Apartado 2 · Distingue CH1, CH2, el período y el signo del ángulo.',
+    intro:'La figura 4 usa CH1 para la tensión y CH2 para la señal de corriente acondicionada por el adaptador. Ambos canales comparten el eje de tiempo y pueden tener escalas verticales distintas.',
+    steps:[
+      ['Identifica las señales antes de medir', 'El círculo A mide corriente de la rama y el círculo V mide tensión en paralelo. El adaptador incorpora un shunt para representar la corriente en el osciloscopio. Usa la escala o el factor que indique el equipo para expresar CH2 en amperios. El informe usa 160 V para los ensayos de carga del banco docente y pide respetar las intensidades admisibles.'],
+      ['Localiza la función del equipo', 'En el modelo descrito, Cursor → Type: Time; Line selecciona a o b y Multipurpose mueve la línea. Sitúa cada cursor sobre un punto equivalente de su señal, por ejemplo un cruce ascendente por cero. La pantalla da la separación Δx de tiempo.'],
+      ['Calcula el período y el ángulo', 'Mide T entre cruces ascendentes consecutivos de la misma señal y calcula f = 1/T. A 50 Hz, T = 20 ms. El módulo del desfase es 360° × |Δt|/T. Usa la misma unidad para Δt y T.'],
+      ['Pon el signo mirando la dirección', 'Tomando V como referencia de 0°, I tiene ángulo negativo si su cruce aparece más tarde. Tiene ángulo positivo si aparece antes. Usa los cruces equivalentes más cercanos. Para pasar de polar a cartesiana, usa Ireal = |I| cos θ e Iimag = |I| sen θ.'],
+    ],
+    lab:'onda-desfase',
+    quiz:[['A 50 Hz, la corriente cruza 5 ms después que la tensión. ¿Cuál es el ángulo de I?', ['+90°', '−90°', '−18°'],1,'5/20 del ciclo equivale a 90°. Como la corriente va detrás de la tensión, su ángulo es negativo.']],
+  },
+  {
+    practice:4, id:'ondas-r', title:'Resistencia R. Dos ondas en fase', icon:'wave', refs:['p4-montaje'],
+    summary:'Apartado 2A · Completa las figuras 5–6 y la tabla 2.',
+    intro:'La carga de este ensayo es el reóstato de 330 Ω entre sus bornes fijos. En el modelo ideal, cambiar de tensión a corriente solo cambia la escala vertical.',
+    steps:[
+      ['Dibuja ambas señales en un eje de tiempo', 'Identifica v(t) e i(t) por sus colores y anota V/div y A/div. Los cruces ascendentes y las crestas deben quedar aproximadamente alineados. Comparte la escala horizontal y mantén independientes las verticales.'],
+      ['Rellena la tabla 2', 'Para cada canal anota el pico, el eficaz y la frecuencia. Usa su escala para el pico y divide por √2 cuando la señal sea senoidal. La frecuencia es común. Como comprobación ideal a 160 V eficaces, I = 160/330 ≈ 0,485 A.'],
+      ['Escribe los tres fasores de la hoja', 'Toma V como referencia Vef ∠ 0° V. Para una carga ideal, I = Ief ∠ 0° A y su forma cartesiana es Ief + j0 A. Dibuja ambas flechas sobre el eje real y distingue las unidades.'],
+    ],lab:'onda-r',
+    quiz:[['¿Qué ángulo tiene I en el modelo ideal?', ['0°','−90°','+90°','−45°'],0,'Las dos ondas cruzan el cero a la vez.']],
+  },
+  {
+    practice:4, id:'ondas-l', title:'Inductancia L. La corriente se retrasa', icon:'wave', refs:['p4-montaje','bobina'],
+    summary:'Apartado 2B · Completa las figuras 7–8 y la tabla 3.',
+    intro:'En una inductancia ideal, la corriente queda un cuarto de ciclo detrás de la tensión. Una bobina real tiene pérdidas y puede dar un retraso menor.',
+    steps:[
+      ['Sitúa los cruces y las crestas', 'Dibuja primero la tensión. La cresta de corriente aparece más tarde. En la inductancia ideal a 50 Hz, el retraso de un cuarto de ciclo ocupa 5 ms. Usa la separación medida para la bobina real.'],
+      ['Completa la tabla 3', 'Anota pico y eficaz de ambos canales con sus escalas. Calcula la frecuencia a partir del período y compárala entre canales. Como referencia del modelo ideal, XL = 2πfL e Ief = Vef/XL. Usa el dato de L si está disponible o tu corriente medida para completar la hoja.'],
+      ['Completa el diagrama y las formas', 'V = Vef ∠ 0° V. Si la corriente se retrasa un ángulo φ positivo, I = Ief ∠ −φ A. La forma cartesiana es Ief cos φ − j Ief sen φ. En el caso ideal φ = 90° y la corriente se dibuja hacia abajo.'],
+    ],lab:'onda-l',
+    quiz:[['¿Qué ángulo tiene I si el retraso es de un cuarto de ciclo?', ['0°','−90°','+90°','−45°'],1,'Un retraso de un cuarto de período equivale a −90°.']],
+  },
+  {
+    practice:4, id:'ondas-c', title:'Condensador C. La corriente se adelanta', icon:'wave', refs:['p4-montaje'],
+    summary:'Apartado 2C · Completa las figuras 9–10 y la tabla 4.',
+    intro:'Para la práctica se indica un condensador de 18 µF. En el modelo ideal, la corriente va un cuarto de ciclo por delante de la tensión.',
+    steps:[
+      ['Representa primero la tensión y después la corriente', 'Busca cruces ascendentes equivalentes. En el modelo ideal, el de corriente aparece 5 ms antes a 50 Hz. Identifica el signo con el orden de los cruces y anota los dos colores.'],
+      ['Completa la tabla 4', 'Lee pico, eficaz y frecuencia en cada canal. Para un cálculo ideal de comprobación, 18 µF son 18 × 10⁻⁶ F. XC = 1/(2πfC) ≈ 176,84 Ω a 50 Hz, e Ief ≈ 0,905 A con 160 V eficaces.'],
+      ['Dibuja y escribe los fasores', 'Con V a 0°, I = Ief ∠ +φ A. La forma cartesiana es Ief cos φ + j Ief sen φ. En un condensador ideal φ = 90°, así que I es imaginaria positiva. En el informe usa el ángulo y la lectura obtenidos.'],
+    ],lab:'onda-c',
+    quiz:[['¿Qué ángulo tiene I si se adelanta un cuarto de ciclo?', ['0°','−90°','+90°','−45°'],2,'Un adelanto de un cuarto de período equivale a +90°.']],
+  },
+  {
+    practice:4, id:'ondas-rl', title:'Carga RL. Resistencia y reactancia en serie', icon:'wave', refs:['p4-montaje','bobina'],
+    summary:'Apartado 2D · Completa las figuras 11–12 y la tabla 5.',
+    intro:'La figura final usa un reóstato de 100 Ω entre bornes fijos en serie con la reactancia. La corriente común va por detrás de la tensión total, con un ángulo intermedio.',
+    steps:[
+      ['Dibuja la onda de la carga total', 'Representa la tensión y la corriente con un desfase de retraso. En el modelo ideal, el ángulo es menor que 90° porque la parte resistiva está en fase con la corriente.'],
+      ['Rellena la tabla 5', 'Mide pico, eficaz y frecuencia de ambos canales, y usa los cursores para obtener Δt. Si conoces L, calcula XL = 2πfL, |Z| = √(R² + XL²), φ = atan2(XL,R) e Ief = Vef/|Z|. Si la bobina es real, los resultados se interpretan con los datos medidos.'],
+      ['Coloca las flechas y convierte', 'Toma la tensión total como referencia. Escribe V = Vef ∠ 0° e I = Ief ∠ −φ. En cartesiana, Ireal es positiva e Iimag negativa. Por ejemplo con R = XL, φ = 45° y el retraso a 50 Hz es 2,50 ms.'],
+      ['Revisa el informe completo', 'En las cuatro tablas verifica que pico y eficaz llevan unidades del canal y que las frecuencias se corresponden. Compara los signos de I: aproximadamente cero en R, negativo en L y RL y positivo en C.'],
+    ],lab:'onda-rl',
+    quiz:[['Si R = XL, ¿cuánto vale el ángulo de I?', ['0°','−90°','+90°','−45°'],3,'Con R = XL, la impedancia tiene argumento +45° y la corriente, −45°.']],
+  },
+];

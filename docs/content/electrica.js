@@ -1,3 +1,5 @@
+import { leccionesGuion } from './lecciones-guion.js';
+import { referenciasGuiones } from './guiones.js';
 import { practicas } from './practicas.js';
 import { ampliacion, referenciasAmpliacion } from './ampliacion.js';
 
@@ -57,6 +59,7 @@ export const electrica = {
     },
     ...practicas.filter(lesson => lesson.practice === 1),
     ...ampliacion.filter(lesson => lesson.practice === 1),
+    ...leccionesGuion.filter(lesson => lesson.practice === 1),
     {
       practice: 2, id: 'ohm', title: 'Tu primer ensayo', icon: 'wave',
       summary: 'Lee una medida real y encuentra la resistencia con V e I.',
@@ -66,17 +69,20 @@ export const electrica = {
         ['Lee qué cambia y qué se mantiene', 'En el ensayo de la foto cambia la tensión y se mantiene fijo el cursor del reóstato. El símbolo V marca el voltímetro y A marca la medida de corriente, que en esa hoja se hace con una pinza en la rama.'],
         ['Escribe las unidades', 'La tensión U o V se expresa en voltios (V). La corriente I, en amperios (A). La resistencia R, en ohmios (Ω). Si la corriente está en mA, divide por 1000 para pasarla a A.'],
         ['Divide tensión por corriente', 'Una fila de la hoja tiene 4,20 V y 0,18 A. Al dividir 4,20 entre 0,18 salen 23,33 Ω. Se repite con las demás filas, luego se calcula la media. Pequeñas diferencias entre filas son normales por la resolución de las medidas.'],
-        ['Qué verás al pasar a alterna', 'En las fotos de la práctica 3 aparecen una onda en el osciloscopio y un ensayo de una bobina. La bobina responde al cambio de corriente y puede introducir un desfase entre tensión e intensidad. El guion completo permitirá explicar ese ensayo y el método de los tres voltímetros con sus conexiones exactas.'],
+        ['Qué verás al pasar a alterna', 'En las fotos de la práctica 3 aparecen una onda en el osciloscopio y un ensayo de una bobina. La bobina responde al cambio de corriente y puede introducir un desfase entre tensión e intensidad. Consulta el ensayo de la bobina y el método de los tres voltímetros de la práctica 3.'],
       ],
     },
+    ...leccionesGuion.filter(lesson => lesson.practice === 2),
     ...practicas.filter(lesson => lesson.practice === 2),
     ...ampliacion.filter(lesson => lesson.practice === 2),
     ...practicas.filter(lesson => lesson.practice === 3),
     ...ampliacion.filter(lesson => lesson.practice === 3),
+    ...leccionesGuion.filter(lesson => lesson.practice === 4),
   ],
 };
 
 export const references = [
+  ...referenciasGuiones,
   ...referenciasAmpliacion,
   {id:'hoja-pinza',title:'Tabla de medida con pinza',detail:'Busca los valores de resistencia, tensión y las dos corrientes.',image:'hoja-pinza.webp',alt:'Tabla del ensayo de comparación de corriente.'},
   {id:'tres-amp',title:'Las tres medidas de corriente',detail:'Localiza las ramas del patrón y de la carga inductiva.',image:'tres-amp.webp',alt:'Figura del ensayo con tres amperímetros.'},
@@ -95,6 +101,7 @@ export const references = [
 ];
 
 export const sources = [
+  ['Tektronix · Referencia de tierra y seguridad de las sondas', 'https://www.tek.com/en/documents/technical-brief/floating-oscilloscope-measurements-and-operator-protection'],
   ['OpenStax · Tensión en bornes de un generador', 'https://openstax.org/books/college-physics/pages/21-2-electromotive-force-terminal-voltage'],
   ['OpenStax · Serie y paralelo', 'https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel'],
   ['OpenStax · Instrumentos de medida', 'https://openstax.org/books/university-physics-volume-2/pages/10-4-electrical-measuring-instruments'],

@@ -162,7 +162,7 @@ progress::-moz-progress-bar { background: currentColor; border-radius: 99rem; }
 .step[open] summary .icon { transform: rotate(90deg); }
 .step-text { color: var(--muted); line-height: 1.62; padding: 0 .6rem .95rem 2.78rem; }
 
-.experiment { display: grid; gap: .78rem; min-width: 0; }
+.experiment { display: grid; grid-template-columns: minmax(0, 1fr); gap: .78rem; min-width: 0; }
 .experiment h2 { font-size: clamp(1.33rem, 2.6vw, 1.82rem); }
 .lab-hint, .bench-detail p { color: var(--muted); font-size: .96rem; }
 .lab-counter { color: var(--muted); font-size: .85rem; font-weight: 610; }
@@ -411,3 +411,25 @@ progress::-moz-progress-bar { background: currentColor; border-radius: 99rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.practice-4 { --card: #edeae3; --card-line: #e1dbd0; --card-ink: #5c534a; }
+.guide-page { color: var(--muted); font-size: .84rem; }
+.guide-map { padding: .75rem 1rem; margin-bottom: .9rem; border: 1px solid var(--line); border-radius: .85rem; background: #ffffff80; }
+.guide-map summary { color: var(--accent-deep); font-weight: 750; }
+.guide-map ul { display: grid; gap: .65rem; margin-top: .6rem; }
+.guide-map li { display: grid; gap: .12rem; }
+.guide-map small { color: var(--muted); font-size: .74rem; }
+.guide-map a { text-decoration: underline; }
+.calc-form, .calc-field, .scope-controls, .scope-field, .exercise-guide, .quiz-question { display: grid; gap: .55rem; }
+.calc-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr)); gap: .7rem; }
+.calc-field label, .scope-legend { font-size: .8rem; font-weight: 720; color: var(--muted); }
+.calc-field .text-input { width: 100%; }
+.lab-table-wrap { min-width: 0; max-width: 100%; overflow: auto; border: 1px solid var(--line); border-radius: .7rem; }
+.lab-table { text-align: start; width: 100%; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.lab-table th, .lab-table td { padding: .48rem .56rem; border-bottom: 1px solid var(--line); text-align: start; }
+.lab-table thead { background: #eee6db; }
+.lab-table tbody tr:last-child :is(td, th) { border-bottom: 0; }
+.scope-controls[hidden] { display: none; }
+.exercise-guide { margin-top: 2rem; gap: .95rem; max-width: 48rem; }
+.quiz-question { min-width: 0; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: .9rem; }
+.quiz-question legend { max-width: 100%; padding-inline: .3rem; font-weight: 750; }

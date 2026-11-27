@@ -534,3 +534,5 @@ function generatorCurve() {
 }
 
 export const experiments = { mesa: bench, conexiones: connect, medidas: measure, reostato: rheostat, ohm, "curva-potencia": generatorCurve };
+
+export { colors, diagram, dot, label, live, ohmReadings, wire };

@@ -1,3 +1,4 @@
+import { guideLabs, quizFor } from './guion-labs.js';
 import '@fontsource-variable/manrope';
 import '@fontsource/baskervville/latin-400.css';
 import { setupSearch } from './search.js';
@@ -40,7 +41,8 @@ function lessonKey(subject, lesson) {
 const practiceInfo = [
   { name: 'El banco de laboratorio', image: 'banco.webp', description: 'Reconoce el equipo, conecta las puntas y ajusta el reóstato.' },
   { name: 'Corriente continua', image: 'ensayo-esquema.webp', description: 'Sigue la corriente por cada rama y resuelve las tablas de medidas.' },
-  { name: 'Corriente alterna', image: 'bobina.webp', description: 'Lee la onda y calcula el desfase y las potencias de la bobina.' },
+  { name: 'Alterna I · Potencia y bobina', image: 'bobina.webp', description: 'Calcula el desfase y las potencias de la bobina.' },
+  { name: 'Alterna II · Ondas y fasores', image: 'onda.webp', description: 'Mide ondas y desfases en el osciloscopio con R, L, C y RL.' },
 ];
 
 const recentKey = 'cuaderno.izaro.ultima-leccion.v1';
@@ -118,7 +120,7 @@ function hero(subject, welcome = false) {
   return hero;
 }
 
-function lessonList(subject, heading, ids) {
+function lessonList(subject, heading, ids, practice) {
   const area = el('section', 'study-path');
   const top = el('div', 'section-top');
   const lessons = ids ? ids.map(id => subject.lessons.find(item => item.id === id)) : subject.lessons;
@@ -150,7 +152,23 @@ function lessonList(subject, heading, ids) {
     item.append(card);
     list.append(item);
   }
-  area.append(top, list);
+  area.append(top);
+  if (practice && subject.guiones?.[practice]) {
+    const map = el('details', 'guide-map');
+    map.append(el('summary', '', 'Apartados del guion y del informe'));
+    const entries = el('ul');
+    for (const [page, description, id] of subject.guiones[practice]) {
+      const item = el('li');
+      const lesson = lessons.find(entry => entry.id === id);
+      if (!lesson) continue;
+      const anchor = link(description, routeFor(subject, lesson));
+      item.append(el('small', '', page), anchor);
+      entries.append(item);
+    }
+    map.append(entries);
+    area.append(map);
+  }
+  area.append(list);
   return area;
 }
 
@@ -164,7 +182,7 @@ function hub() {
   const titles = el('div', 'grid gap-2');
   titles.append(el('p', 'eyebrow', subject.shortTitle), el('h2', '', 'Tus prácticas'));
   heading.append(titles, action('Ver temario', routeFor(subject), 'button button-bordered'));
-  const grid = el('div', 'grid gap-4 md:grid-cols-3');
+  const grid = el('div', 'grid gap-4 sm:grid-cols-2 lg:grid-cols-4');
   for (const [index, info] of practiceInfo.entries()) {
     const lessons = subject.lessons.filter(item => item.practice === index + 1);
     if (!lessons.length) continue;
@@ -250,7 +268,7 @@ function home(subject) {
     for (const group of new Set(subject.lessons.map(lesson => lesson.practice))) {
       const ids = subject.lessons.filter(lesson => lesson.practice === group).map(lesson => lesson.id);
       const heading = group ? 'Práctica ' + group + ' · ' + (practiceInfo[group - 1]?.name ?? 'Ejercicios') : 'Más lecciones';
-      const list = lessonList(subject, heading, ids);
+      const list = lessonList(subject, heading, ids, group);
       if (group) { list.id = 'practica-' + group; list.tabIndex = -1; }
       fragment.append(list);
     }
@@ -404,16 +422,20 @@ function study(subject, lesson) {
   meta.append(link(subject.shortTitle, routeFor(subject)), el('span', '', 'Lección ' + (index + 1) + ' de ' + subject.lessons.length));
   if (lesson.practice) meta.append(link('Práctica ' + lesson.practice, routeFor(subject) + '/practica-' + lesson.practice));
   head.append(meta, el('h1', '', lesson.title), el('p', '', lesson.intro));
+  const entries = subject.guiones?.[lesson.practice]?.filter(entry => entry[2] === lesson.id) ?? [];
+  if (entries.length) head.append(el('span', 'guide-page', entries.map(entry => entry[0]).join(' · ')));
 
   const body = el('div', 'lesson-body');
-  const interactive = lesson.exercise ? worksheet(lesson) : experiments[lesson.lab]?.();
+  const guideLab = guideLabs[lesson.guideLab ?? lesson.lab];
+  const interactive = guideLab?.() ?? (lesson.exercise ? worksheet(lesson) : experiments[lesson.lab]?.());
+  if (guideLab) body.append(stepsFor(lesson));
   if (interactive) {
     const aside = el('aside', 'lesson-lab glass');
     aside.setAttribute('aria-label', 'Práctica interactiva');
     aside.append(interactive);
     body.append(aside);
   }
-  body.append(stepsFor(lesson));
+  if (!guideLab) body.append(stepsFor(lesson));
   fragment.append(head);
   const refs = (subject.references ?? []).filter(ref => lesson.refs?.includes(ref.id));
   if (lesson.exercise && refs.length) {
@@ -423,6 +445,12 @@ function study(subject, lesson) {
   }
   fragment.append(body);
   if (!lesson.exercise && refs.length) fragment.append(referenceSection(refs));
+  if (guideLab && lesson.exercise) {
+    const task = el('div', 'exercise-guide');
+    task.append(worksheet(lesson));
+    fragment.append(task);
+  }
+  if (lesson.quiz?.length) fragment.append(quizFor(lesson.quiz));
   fragment.append(studyNavigation(subject, lesson, index));
   return fragment;
 }
